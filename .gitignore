@@ -5,4 +5,7 @@ dist
 .vercel
 *.docx
 *.pdf
+*.pptx
 
+
+.vercel

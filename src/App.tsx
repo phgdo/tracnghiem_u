@@ -3,6 +3,7 @@ import {
   BookOpen,
   ClipboardCheck,
   GraduationCap,
+  Landmark,
   Moon,
   Search,
   ShieldCheck,
@@ -10,11 +11,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import rawData from './data/quizzes.json';
+import { TDTT_ORAL_QUESTIONS } from './data/tdttOral';
 import { QuizDataset, StudyMode, UserProgress } from './types/quiz';
 import { loadDarkMode, loadProgress, saveDarkMode, saveProgress } from './utils/storage';
 import { PracticeView } from './components/PracticeView';
 import { ExamView } from './components/ExamView';
 import { BrowseView } from './components/BrowseView';
+import { OralReviewView } from './components/OralReviewView';
 
 const dataset = rawData as QuizDataset;
 
@@ -104,7 +107,7 @@ export default function App() {
                 Ôn Tập Trắc Nghiệm
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                NVBHXH &amp; Kiểm soát nội bộ
+                NVBHXH, KSNB &amp; Tín dụng thanh toán
               </p>
             </div>
           </div>
@@ -134,9 +137,9 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-5">
         {/* Subject Switcher */}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           {dataset.subjects.map((subj) => {
-            const isActive = subj.id === activeSubject.id;
+            const isActive = subj.id === subjectId;
             const Icon = subj.id === 'nvbhxh' ? BookOpen : ShieldCheck;
             return (
               <button
@@ -174,65 +177,105 @@ export default function App() {
               </button>
             );
           })}
+
+          {/* 3rd Subject: Tín dụng và Thanh toán (Vấn đáp) */}
+          <button
+            type="button"
+            onClick={() => setSubjectId('tdtt')}
+            className={`flex items-start gap-3.5 rounded-2xl border p-4 text-left transition ${
+              subjectId === 'tdtt'
+                ? 'border-indigo-600 bg-white shadow-md ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-slate-900 dark:ring-indigo-500'
+                : 'border-slate-200 bg-white/70 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/50 dark:hover:bg-slate-900'
+            }`}
+          >
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                subjectId === 'tdtt'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              <Landmark className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="truncate font-bold text-slate-900 dark:text-slate-100">
+                  Tín dụng và Thanh toán
+                </h2>
+                <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  Vấn đáp ({TDTT_ORAL_QUESTIONS.length})
+                </span>
+              </div>
+              <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                Tóm tắt kiến thức 4 chương và câu hỏi vấn đáp kèm ý chính trả lời.
+              </p>
+            </div>
+          </button>
         </div>
 
-        {/* Stats & Mode Tabs */}
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { id: 'practice' as StudyMode, label: 'Luyện tập', icon: BookOpen },
-              { id: 'exam' as StudyMode, label: 'Thi thử', icon: ClipboardCheck },
-              { id: 'browse' as StudyMode, label: 'Tra cứu & Đáp án', icon: Search },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = mode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setMode(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                    active
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        {subjectId === 'tdtt' ? (
+          <OralReviewView />
+        ) : (
+          <>
+            {/* Stats & Mode Tabs */}
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'practice' as StudyMode, label: 'Luyện tập', icon: BookOpen },
+                  { id: 'exam' as StudyMode, label: 'Thi thử', icon: ClipboardCheck },
+                  { id: 'browse' as StudyMode, label: 'Tra cứu & Đáp án', icon: Search },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = mode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setMode(tab.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+                        active
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-          <div className="flex flex-wrap items-center gap-3 px-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span>
-              Đã làm: <strong className="text-slate-900 dark:text-slate-100">{stats.done}/{stats.total}</strong>
-            </span>
-            <span>
-              Đúng: <strong className="text-emerald-600 dark:text-emerald-400">{stats.correct}</strong>
-            </span>
-            <span>
-              Sai: <strong className="text-rose-600 dark:text-rose-400">{stats.wrong}</strong>
-            </span>
-            <span>
-              Chính xác: <strong className="text-indigo-600 dark:text-indigo-400">{stats.acc}%</strong>
-            </span>
-          </div>
-        </div>
+              <div className="flex flex-wrap items-center gap-3 px-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+                <span>
+                  Đã làm: <strong className="text-slate-900 dark:text-slate-100">{stats.done}/{stats.total}</strong>
+                </span>
+                <span>
+                  Đúng: <strong className="text-emerald-600 dark:text-emerald-400">{stats.correct}</strong>
+                </span>
+                <span>
+                  Sai: <strong className="text-rose-600 dark:text-rose-400">{stats.wrong}</strong>
+                </span>
+                <span>
+                  Chính xác: <strong className="text-indigo-600 dark:text-indigo-400">{stats.acc}%</strong>
+                </span>
+              </div>
+            </div>
 
-        {/* Active View */}
-        {mode === 'practice' && (
-          <PracticeView
-            subject={activeSubject}
-            progress={progress}
-            onAnswer={handleAnswer}
-            onToggleBookmark={handleToggleBookmark}
-          />
+            {/* Active View */}
+            {mode === 'practice' && (
+              <PracticeView
+                subject={activeSubject}
+                progress={progress}
+                onAnswer={handleAnswer}
+                onToggleBookmark={handleToggleBookmark}
+              />
+            )}
+            {mode === 'exam' && (
+              <ExamView subject={activeSubject} onRecordAnswers={handleRecordAnswers} />
+            )}
+            {mode === 'browse' && <BrowseView subject={activeSubject} />}
+          </>
         )}
-        {mode === 'exam' && (
-          <ExamView subject={activeSubject} onRecordAnswers={handleRecordAnswers} />
-        )}
-        {mode === 'browse' && <BrowseView subject={activeSubject} />}
       </main>
     </div>
   );
